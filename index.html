@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Alie's Ultimate Showdown Quiz of Ultimate Proportions</title>
+
+<style>
+  body {
+    background: radial-gradient(circle, #140021, #000);
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 2.6em;
+    margin-bottom: 10px;
+  }
+
+  #quiz {
+    max-width: 950px;
+    margin: auto;
+    background: #0e0e1a;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px #8a2be2;
+  }
+
+  #question {
+    font-size: 1.5em;
+    margin-bottom: 20px;
+  }
+
+  #category-label {
+    font-size: 0.9em;
+    color: #aa88cc;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  #question-counter {
+    font-size: 0.85em;
+    color: #666;
+    margin-bottom: 12px;
+  }
+
+  .players {
+    display: flex;
+    gap: 20px;
+  }
+
+  .player {
+    width: 50%;
+    background: #1a1a33;
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .player h2 {
+    font-size: 1.8em;
+    margin-bottom: 10px;
+  }
+
+  .result {
+    font-size: 2.5em;
+    font-weight: bold;
+    margin: 10px 0;
+    display: none;
+  }
+
+  .correct {
+    color: #00ff99;
+    text-shadow: 0 0 15px #00ff99;
+  }
+
+  .wrong {
+    color: #ff4444;
+    text-shadow: 0 0 15px #ff4444;
+  }
+
+  button {
+    width: 100%;
+    margin: 6px 0;
+    padding: 10px;
+    font-size: 1em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #333;
+    color: white;
+  }
+
+  button.selected {
+    background: #8a2be2;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  #answerReveal {
+    margin-top: 15px;
+    font-size: 1.3em;
+    display: none;
+  }
+
+  #next {
+    margin-top: 20px;
+    padding: 12px 30px;
+    font-size: 1.2em;
+    border-radius: 10px;
+    background: #ff0080;
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: none;
+  }
+
+  #scoreboard {
+    margin-top: 15px;
+    font-size: 1.2em;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🔥 Alie's Ultimate Showdown Quiz of Ultimate Proportions 🔥</h1>
+
+<div id="quiz">
+  <div id="category-label"></div>
+  <div id="question-counter"></div>
+  <div id="question"></div>
+
+  <div class="players">
+    <div class="player">
+      <h2 id="ryName">RY</h2>
+      <div class="result" id="ryResult"></div>
+      <div id="ryAnswers"></div>
+    </div>
+
+    <div class="player">
+      <h2 id="momName">MOM</h2>
+      <div class="result" id="momResult"></div>
+      <div id="momAnswers"></div>
+    </div>
+  </div>
+
+  <div id="answerReveal"></div>
+  <button id="next">NEXT QUESTION</button>
+  <div id="scoreboard"></div>
+</div>
+
+<audio id="correctSound" src="correct.mp3"></audio>
+<audio id="wrongSound" src="wrong.mp3"></audio>
+
+<script>
+  const questions = [
+    // ── Harry Potter ──────────────────────────────────────────────
+    { category: "Harry Potter", question: "What is the name of the village nearest to Hogwarts that students are allowed to visit?", answers: ["Godric's Hollow", "Ottery St Catchpole", "Hogsmeade", "Little Whinging"], correct: 2 },
+    { category: "Harry Potter", question: "What object must be destroyed to kill a Basilisk?", answers: ["Fire", "Gryffindor's Sword", "Basilisk fang", "Phoenix tears"], correct: 2 },
+    { category: "Harry Potter", question: "Which Hogwarts founder valued cleverness and learning above all else?", answers: ["Godric Gryffindor", "Salazar Slytherin", "Helga Hufflepuff", "Rowena Ravenclaw"], correct: 3 },
+    { category: "Harry Potter", question: "What is the incantation used to conjure the Dark Mark?", answers: ["Morsmordre", "Avada Kedavra", "Crucio", "Sectumsempra"], correct: 0 },
+    { category: "Harry Potter", question: "What creature guards the entrance to the Gryffindor common room?", answers: ["A gargoyle", "A ghost", "The Fat Lady", "A suit of armor"], correct: 2 },
+    { category: "Harry Potter", question: "What position does Harry play on the Quidditch team?", answers: ["Beater", "Chaser", "Keeper", "Seeker"], correct: 3 },
+    { category: "Harry Potter", question: "What form does Hermione Granger's Patronus take?", answers: ["Otter", "Cat", "Doe", "Hare"], correct: 0 },
+    { category: "Harry Potter", question: "What magical object allows Harry to breathe underwater during the Second Task?", answers: ["Gillyweed", "Bubble-Head Charm", "Dittany", "Polyjuice Potion"], correct: 0 },
+    { category: "Harry Potter", question: "Who was the Half-Blood Prince?", answers: ["Tom Riddle", "Draco Malfoy", "Severus Snape", "Sirius Black"], correct: 2 },
+    { category: "Harry Potter", question: "What spell is used to unlock doors?", answers: ["Alohomora", "Accio", "Lumos", "Reparo"], correct: 0 },
+    { category: "Harry Potter", question: "Which character is killed by Bellatrix Lestrange?", answers: ["Tonks", "Sirius Black", "Dobby", "Fred Weasley"], correct: 1 },
+    { category: "Harry Potter", question: "What is the core of Harry Potter's wand?", answers: ["Dragon heartstring", "Unicorn hair", "Phoenix feather", "Basilisk fang"], correct: 2 },
+    { category: "Harry Potter", question: "What magical law restricts underage magic?", answers: ["The Decree for Responsible Wand Use", "The Statute of Secrecy", "The Trace", "The Underage Sorcery Act"], correct: 2 },
+    { category: "Harry Potter", question: "What does the Marauder's Map say when activated?", answers: ["\"Magic reveals all.\"", "\"I solemnly swear that I am up to no good.\"", "\"Secrets never stay hidden.\"", "\"Let the mischief begin.\""], correct: 1 },
+    { category: "Harry Potter", question: "What creature pulls the Hogwarts carriages?", answers: ["Hippogriffs", "Centaurs", "Thestrals", "Abraxans"], correct: 2 },
+    { category: "Harry Potter", question: "What was Voldemort's birth name?", answers: ["Tom Marvolo Riddle", "Thomas Gaunt", "Marvolo Riddle", "Tom Severus Riddle"], correct: 0 },
+    { category: "Harry Potter", question: "What vault number is the Philosopher's Stone kept in at Gringotts?", answers: ["687", "394", "713", "666"], correct: 2 },
+
+    // ── The Hunger Games ──────────────────────────────────────────
+    { category: "The Hunger Games", question: "How many districts exist in Panem?", answers: ["10", "11", "12", "13"], correct: 3 },
+    { category: "The Hunger Games", question: "What district is Katniss Everdeen from?", answers: ["District 9", "District 11", "District 12", "District 13"], correct: 2 },
+    { category: "The Hunger Games", question: "What skill primarily helps Katniss survive the Games?", answers: ["Sword fighting", "Hand-to-hand combat", "Archery", "Camouflage"], correct: 2 },
+    { category: "The Hunger Games", question: "Who volunteers in place of Prim at the reaping?", answers: ["Peeta Mellark", "Katniss Everdeen", "Gale Hawthorne", "Effie Trinket"], correct: 1 },
+    { category: "The Hunger Games", question: "What is Peeta's family business?", answers: ["Butchers", "Tailors", "Bakers", "Farmers"], correct: 2 },
+    { category: "The Hunger Games", question: "What nickname is given to Katniss during the Games?", answers: ["The Mockingjay", "The Girl on Fire", "The Capitol's Darling", "The Survivor"], correct: 1 },
+    { category: "The Hunger Games", question: "Who mentors Katniss and Peeta in the first Games?", answers: ["Plutarch Heavensbee", "Haymitch Abernathy", "Finnick Odair", "Beetee Latier"], correct: 1 },
+    { category: "The Hunger Games", question: "What poisonous berries nearly kill Katniss and Peeta?", answers: ["Tracker berries", "Nightlock", "Widow's bloom", "Wolfsbane"], correct: 1 },
+    { category: "The Hunger Games", question: "Which tribute is known for her deadly accuracy with throwing knives?", answers: ["Rue", "Johanna Mason", "Clove", "Gloss"], correct: 2 },
+    { category: "The Hunger Games", question: "What is the name of the Capitol's leader?", answers: ["President Snow", "President Coin", "President Crane", "President Paylor"], correct: 0 },
+    { category: "The Hunger Games", question: "Which District specializes in fishing?", answers: ["District 4", "District 7", "District 8", "District 10"], correct: 0 },
+    { category: "The Hunger Games", question: "What is the primary purpose of the Quarter Quell?", answers: ["To increase the difficulty of the Games", "To punish rebellion", "To remind districts of Capitol control", "To honor past victors"], correct: 2 },
+    { category: "The Hunger Games", question: "What twist is introduced in the Third Quarter Quell?", answers: ["Children are reaped twice", "Mentors fight", "Victors are reaped", "No sponsors are allowed"], correct: 2 },
+    { category: "The Hunger Games", question: "What is the name of Katniss's stylist?", answers: ["Octavia", "Portia", "Cinna", "Venia"], correct: 2 },
+    { category: "The Hunger Games", question: "What symbol becomes the face of the rebellion?", answers: ["A flaming arrow", "A phoenix", "A mockingjay", "A dove"], correct: 2 },
+    { category: "The Hunger Games", question: "Who is the Head Gamemaker during the 74th Hunger Games?", answers: ["Plutarch Heavensbee", "Seneca Crane", "Caesar Flickerman", "Snow"], correct: 1 },
+    { category: "The Hunger Games", question: "What does District 13 primarily produce?", answers: ["Weapons", "Medicine", "Technology", "Grain"], correct: 0 },
+    { category: "The Hunger Games", question: "Who does Katniss ultimately choose to be with?", answers: ["Gale Hawthorne", "Finnick Odair", "Peeta Mellark", "No one"], correct: 2 },
+
+    // ── Once Upon a Time ──────────────────────────────────────────
+    { category: "Once Upon a Time", question: "What town is cursed fairy-tale characters sent to?", answers: ["Storyville", "Fairview", "Storybrooke", "Goldhaven"], correct: 2 },
+    { category: "Once Upon a Time", question: "Who is Emma Swan's biological son?", answers: ["Neal", "August", "Henry", "Baelfire"], correct: 2 },
+    { category: "Once Upon a Time", question: "What is Emma Swan's role in breaking the curse?", answers: ["The Author", "The Dark One", "The Savior", "The Queen"], correct: 2 },
+    { category: "Once Upon a Time", question: "Who casts the Dark Curse that creates Storybrooke?", answers: ["Rumplestiltskin", "Maleficent", "Regina Mills", "Cora"], correct: 2 },
+    { category: "Once Upon a Time", question: "What fairy-tale character is Regina originally?", answers: ["Snow White", "Maleficent", "The Evil Queen", "The Black Fairy"], correct: 2 },
+    { category: "Once Upon a Time", question: "What object does Rumplestiltskin use to control magic deals?", answers: ["His dagger", "A spell book", "A ring", "A staff"], correct: 0 },
+    { category: "Once Upon a Time", question: "Who is Henry's biological father?", answers: ["Killian Jones", "David Nolan", "Neal Cassidy", "Jefferson"], correct: 2 },
+    { category: "Once Upon a Time", question: "What fairy-tale identity does Mr. Gold have?", answers: ["Merlin", "Rumpelstiltskin", "Hades", "The Sorcerer"], correct: 1 },
+    { category: "Once Upon a Time", question: "What realm do most fairy-tale characters originally come from?", answers: ["Wonderland", "The Dark Realm", "The Enchanted Forest", "Neverland"], correct: 2 },
+    { category: "Once Upon a Time", question: "Who is Snow White married to?", answers: ["Prince Henry", "Prince Leopold", "Prince James", "Prince Charming"], correct: 3 },
+    { category: "Once Upon a Time", question: "What is Prince Charming's real name?", answers: ["James", "David", "Henry", "Charles"], correct: 1 },
+    { category: "Once Upon a Time", question: "What hook-handed pirate becomes a major love interest?", answers: ["Blackbeard", "Captain Nemo", "Killian Jones", "Smee"], correct: 2 },
+    { category: "Once Upon a Time", question: "Who is Regina's mother?", answers: ["Zelena", "Ursula", "Ingrid", "Cora"], correct: 3 },
+
+    // ── Sherlock ──────────────────────────────────────────────────
+    { category: "Sherlock", question: "What is Sherlock Holmes's address?", answers: ["221A Baker Street", "221B Baker Street", "222 Baker Street", "220 Baker Street"], correct: 1 },
+    { category: "Sherlock", question: "What is John Watson's profession?", answers: ["Surgeon", "Psychiatrist", "Military doctor", "Paramedic"], correct: 2 },
+    { category: "Sherlock", question: "What war did John Watson serve in?", answers: ["Iraq War", "Gulf War", "Afghanistan War", "Syrian Civil War"], correct: 2 },
+    { category: "Sherlock", question: "What nickname does the press give Sherlock?", answers: ["The Thinking Man", "The Consulting Detective", "The Detective Genius", "The London Sleuth"], correct: 1 },
+    { category: "Sherlock", question: "Who is Sherlock Holmes's archenemy?", answers: ["Charles Augustus Magnussen", "Jim Moriarty", "Mycroft Holmes", "Eurus Holmes"], correct: 1 },
+    { category: "Sherlock", question: "What is Moriarty's profession listed as?", answers: ["Banker", "Actor", "Consulting Criminal", "IT Specialist"], correct: 2 },
+    { category: "Sherlock", question: "What is Sherlock's brother Mycroft's job?", answers: ["Prime Minister", "MI6 agent", "Government official", "Intelligence officer (British government)"], correct: 3 },
+    { category: "Sherlock", question: "What phrase is associated with Sherlock's deductive process?", answers: ["\"The game begins\"", "\"Mind palace\"", "\"Think harder\"", "\"Observe everything\""], correct: 1 },
+    { category: "Sherlock", question: "What instrument does Sherlock play?", answers: ["Piano", "Violin", "Cello", "Guitar"], correct: 1 },
+    { category: "Sherlock", question: "What is the name of Sherlock and John's landlady?", answers: ["Mrs. Hudson", "Mrs. Turner", "Mrs. Baker", "Mrs. Collins"], correct: 0 },
+    { category: "Sherlock", question: "What is the password used to access Irene Adler's phone?", answers: ["I AM LOCKED", "I AM SHERLOCKED", "SHERLOCK", "I AM JOHNLOCKED"], correct: 1 },
+    { category: "Sherlock", question: "What is the name of Sherlock's childhood dog?", answers: ["Bluebell", "Victor", "Redbeard", "Toby"], correct: 2 },
+
+    // ── Hannibal ──────────────────────────────────────────────────
+    { category: "Hannibal", question: "What is Hannibal Lecter's profession?", answers: ["Neurosurgeon", "Forensic pathologist", "Psychiatrist", "Criminal profiler"], correct: 2 },
+    { category: "Hannibal", question: "What is Will Graham's unique ability?", answers: ["Photographic memory", "Perfect recall", "Empathy-based criminal profiling", "Hypnosis resistance"], correct: 2 },
+    { category: "Hannibal", question: "Where does Hannibal Lecter live?", answers: ["Georgetown", "Quantico", "Baltimore", "Wolf Trap"], correct: 2 },
+    { category: "Hannibal", question: "What cooking hobby is Hannibal famously passionate about?", answers: ["French pastry", "Molecular gastronomy", "Gourmet cooking", "Butchery"], correct: 2 },
+    { category: "Hannibal", question: "What illness does Will Graham suffer from during Season 1?", answers: ["Epilepsy", "Narcolepsy", "Encephalitis", "Schizophrenia"], correct: 2 },
+    { category: "Hannibal", question: "Who is Will Graham's FBI supervisor?", answers: ["Freddie Lounds", "Alana Bloom", "Jack Crawford", "Beverly Katz"], correct: 2 },
+    { category: "Hannibal", question: "What is the name of Hannibal's therapist colleague and romantic interest?", answers: ["Bedelia Du Maurier", "Alana Bloom", "Freddie Lounds", "Miriam Lass"], correct: 0 },
+    { category: "Hannibal", question: "What animal motif is most strongly associated with Will Graham?", answers: ["Raven", "Wolf", "Stag", "Horse"], correct: 2 },
+    { category: "Hannibal", question: "What nickname does the media give the serial killer who displays bodies as artwork?", answers: ["The Chesapeake Ripper", "The Muralist", "The Copycat", "The Angel Maker"], correct: 1 },
+    { category: "Hannibal", question: "What is Hannibal Lecter secretly known as by law enforcement?", answers: ["The Red Dragon", "The Copycat Killer", "The Chesapeake Ripper", "The Tooth Fairy"], correct: 2 },
+    { category: "Hannibal", question: "What is the name of the serial killer featured prominently in Season 3?", answers: ["The Tooth Fairy", "The Red Dragon", "The Angel Maker", "The Muralist"], correct: 1 },
+    { category: "Hannibal", question: "Where do Hannibal and Will end the series?", answers: ["A psychiatric hospital", "A European city", "A cliff overlooking the ocean", "A burning house"], correct: 2 },
+    { category: "Hannibal", question: "What is the final act between Hannibal and Will?", answers: ["Will arrests Hannibal", "Hannibal escapes alone", "They embrace and fall", "Hannibal kills Will"], correct: 2 },
+
+    // ── Supernatural ──────────────────────────────────────────────
+    { category: "Supernatural", question: "What is the Winchester brothers' last name?", answers: ["Walker", "Hunter", "Winchester", "Campbell"], correct: 2 },
+    { category: "Supernatural", question: "What car does Dean famously drive?", answers: ["1967 Chevy Impala", "1969 Dodge Charger", "1970 Ford Mustang", "1965 Pontiac GTO"], correct: 0 },
+    { category: "Supernatural", question: "What is Sam Winchester's psychic ability in early seasons?", answers: ["Telekinesis", "Precognition", "Demonic strength", "Mind control"], correct: 1 },
+    { category: "Supernatural", question: "What creature kills Mary Winchester?", answers: ["A demon", "A vampire", "A poltergeist", "A witch"], correct: 0 },
+    { category: "Supernatural", question: "What is the name of the demon who kills Mary?", answers: ["Azazel", "Crowley", "Meg", "Lucifer"], correct: 0 },
+    { category: "Supernatural", question: "What weapon can kill almost anything supernatural?", answers: ["Angel blade", "Demon knife", "The Colt", "Holy water"], correct: 2 },
+    { category: "Supernatural", question: "Who is the angel that first raises Dean from Hell?", answers: ["Gabriel", "Raphael", "Michael", "Castiel"], correct: 3 },
+    { category: "Supernatural", question: "What phrase does Castiel famously say when introduced?", answers: ["\"I serve Heaven.\"", "\"We need to talk.\"", "\"I'm the one who gripped you tight and raised you from perdition.\"", "\"God has a plan.\""], correct: 2 },
+    { category: "Supernatural", question: "Who is the King of Hell for much of the series?", answers: ["Lucifer", "Azazel", "Crowley", "Meg"], correct: 2 },
+    { category: "Supernatural", question: "What sigil traps angels?", answers: ["Devil's Trap", "Angel Banishing Sigil", "Enochian Sigil", "Binding Rune"], correct: 2 },
+    { category: "Supernatural", question: "What supernatural creature is Benny Lafitte?", answers: ["Werewolf", "Demon", "Vampire", "Leviathan"], correct: 2 },
+    { category: "Supernatural", question: "What is the name of Sam's girlfriend in Season 1?", answers: ["Jessica Moore", "Madison", "Amelia Richardson", "Ruby"], correct: 0 },
+    { category: "Supernatural", question: "What breaks the first of the 66 seals?", answers: ["Dean killing Lilith", "Sam killing Lilith", "John Winchester's death", "Lucifer rising"], correct: 1 },
+    { category: "Supernatural", question: "What mark does Dean carry that connects him to Cain?", answers: ["The Devil's Brand", "The Mark of Cain", "The Seal of Solomon", "The First Curse"], correct: 1 },
+    { category: "Supernatural", question: "Who is revealed to be God?", answers: ["Chuck Shurley", "Metatron", "Death", "Gabriel"], correct: 0 },
+    { category: "Supernatural", question: "What angel betrays Heaven and becomes a villain?", answers: ["Gabriel", "Raphael", "Metatron", "Balthazar"], correct: 2 },
+    { category: "Supernatural", question: "What phrase best summarizes the brothers' mission?", answers: ["\"Saving people, hunting things.\"", "\"Family above all.\"", "\"No rest for hunters.\"", "\"The road so far.\""], correct: 0 },
+
+    // ── Marvel / MCU ──────────────────────────────────────────────
+    { category: "Marvel / MCU", question: "What is Tony Stark's superhero alias?", answers: ["War Machine", "Iron Man", "Iron Patriot", "Steel Guard"], correct: 1 },
+    { category: "Marvel / MCU", question: "What metal is Captain America's shield made from?", answers: ["Adamantium", "Steel", "Vibranium", "Titanium"], correct: 2 },
+    { category: "Marvel / MCU", question: "What is the name of Thor's hammer?", answers: ["Stormbreaker", "Mjölnir", "Gungnir", "Aegis"], correct: 1 },
+    { category: "Marvel / MCU", question: "Which Infinity Stone is housed in the Tesseract?", answers: ["Power Stone", "Space Stone", "Mind Stone", "Time Stone"], correct: 1 },
+    { category: "Marvel / MCU", question: "Who says, \"I am inevitable\"?", answers: ["Loki", "Ultron", "Thanos", "Red Skull"], correct: 2 },
+    { category: "Marvel / MCU", question: "What is Peter Quill's nickname?", answers: ["Nova", "Star-Lord", "Rocket Man", "Cosmic Boy"], correct: 1 },
+    { category: "Marvel / MCU", question: "What species is Loki?", answers: ["Asgardian", "Frost Giant", "Dark Elf", "Eternal"], correct: 1 },
+    { category: "Marvel / MCU", question: "What organization does Nick Fury lead?", answers: ["S.W.O.R.D.", "H.A.M.M.E.R.", "S.H.I.E.L.D.", "A.I.M."], correct: 2 },
+    { category: "Marvel / MCU", question: "What phrase does Captain America repeat in Civil War?", answers: ["\"Avengers, assemble.\"", "\"I can do this all day.\"", "\"Freedom isn't free.\"", "\"Stand down.\""], correct: 1 },
+    { category: "Marvel / MCU", question: "What is Black Widow's real name?", answers: ["Natalia Romanoff", "Natasha Romanova", "Natalia Romanova", "Natasha Romanoff"], correct: 3 },
+    { category: "Marvel / MCU", question: "Who sacrifices themselves on Vormir for the Soul Stone?", answers: ["Gamora", "Nebula", "Natasha Romanoff", "Clint Barton"], correct: 2 },
+    { category: "Marvel / MCU", question: "What is the name of the artificial intelligence that becomes evil in Avengers: Age of Ultron?", answers: ["J.A.R.V.I.S.", "F.R.I.D.A.Y.", "Ultron", "Vision"], correct: 2 },
+    { category: "Marvel / MCU", question: "What is the name of Wanda Maximoff's brother?", answers: ["Erik", "Pietro", "Viktor", "Alexei"], correct: 1 },
+    { category: "Marvel / MCU", question: "What country is T'Challa the king of?", answers: ["Zamunda", "Genosha", "Wakanda", "Sokovia"], correct: 2 },
+    { category: "Marvel / MCU", question: "Who kills Erik Killmonger?", answers: ["T'Challa", "Okoye", "Shuri", "He dies from his wounds"], correct: 3 },
+    { category: "Marvel / MCU", question: "What is the name of Doctor Strange's signature spell book?", answers: ["The Darkhold", "The Vishanti Codex", "The Book of Cagliostro", "The Time Codex"], correct: 2 },
+    { category: "Marvel / MCU", question: "What song distracts Ego long enough for Quill to attack him?", answers: ["\"Hooked on a Feeling\"", "\"Come a Little Bit Closer\"", "\"Brandy (You're a Fine Girl)\"", "\"Mr. Blue Sky\""], correct: 2 },
+    { category: "Marvel / MCU", question: "What does the acronym S.H.I.E.L.D. stand for?", answers: ["Strategic Homeland Intervention, Enforcement and Logistics Division", "Supreme Headquarters for Intelligence Enforcement and Logistics", "Super Human Intelligence Enforcement League Division", "Strategic Heroic Intervention Enforcement League"], correct: 0 },
+    { category: "Marvel / MCU", question: "Who wields Stormbreaker?", answers: ["Thor", "Loki", "Beta Ray Bill", "Odin"], correct: 0 },
+    { category: "Marvel / MCU", question: "What final line does Tony Stark say before snapping his fingers?", answers: ["\"For the future.\"", "\"This is for Earth.\"", "\"We won.\"", "\"I am Iron Man.\""], correct: 3 },
+
+    // ── Squid Game ────────────────────────────────────────────────
+    { category: "Squid Game", question: "What is the player number of Seong Gi-hun?", answers: ["001", "067", "218", "456"], correct: 3 },
+    { category: "Squid Game", question: "What is the first game played in the competition?", answers: ["Tug of War", "Marbles", "Red Light, Green Light", "Dalgona"], correct: 2 },
+    { category: "Squid Game", question: "What shape do the lowest-ranking guards wear on their masks?", answers: ["Square", "Triangle", "Circle", "Star"], correct: 2 },
+    { category: "Squid Game", question: "What prize amount are players competing for?", answers: ["₩10 billion", "₩25.6 billion", "₩45.6 billion", "₩100 billion"], correct: 2 },
+    { category: "Squid Game", question: "What game involves carving shapes from sugar candy?", answers: ["Hopscotch", "Dalgona", "Glass Bridge", "Squid Game"], correct: 1 },
+    { category: "Squid Game", question: "What shape does Gi-hun choose in the Dalgona game?", answers: ["Triangle", "Star", "Umbrella", "Circle"], correct: 2 },
+    { category: "Squid Game", question: "Who is Player 067?", answers: ["Kang Sae-byeok", "Ji-yeong", "Han Mi-nyeo", "Kim Jun-hee"], correct: 0 },
+    { category: "Squid Game", question: "What is the true identity of Player 001?", answers: ["A former champion", "A terminally ill man unrelated to the games", "The creator/host of the games", "A government official"], correct: 2 },
+    { category: "Squid Game", question: "What game eliminates players through a glass bridge?", answers: ["Tug of War", "Squid Game", "Stepping Stones", "Glass Bridge"], correct: 3 },
+    { category: "Squid Game", question: "What strategy helps Gi-hun succeed in the Dalgona challenge?", answers: ["Breaking the candy", "Heating it with a lighter", "Licking the candy", "Scratching with a pin"], correct: 2 },
+    { category: "Squid Game", question: "Who betrays Ali Abdul during the marbles game?", answers: ["Gi-hun", "Sang-woo", "Deok-su", "Il-nam"], correct: 1 },
+    { category: "Squid Game", question: "What is Sang-woo's player number?", answers: ["101", "067", "199", "218"], correct: 3 },
+    { category: "Squid Game", question: "What happens if the majority votes to stop the games?", answers: ["Everyone is executed", "The prize is split", "The games end and players go home", "The games pause temporarily"], correct: 2 },
+    { category: "Squid Game", question: "What symbol is stamped on the invitation card?", answers: ["A circle only", "A triangle only", "A square only", "Circle, triangle, and square"], correct: 3 },
+    { category: "Squid Game", question: "What motivates most players to return after leaving?", answers: ["Loyalty", "Threats from the guards", "Financial desperation", "Curiosity"], correct: 2 },
+    { category: "Squid Game", question: "How does Sang-woo die?", answers: ["He is executed by guards", "He falls from the bridge", "He bleeds out", "He stabs himself"], correct: 3 },
+    { category: "Squid Game", question: "What color are the players' tracksuits?", answers: ["Blue", "Red", "Green", "Yellow"], correct: 2 }
+  ];
+
+  // Shuffle array
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  const shuffledQuestions = shuffle([...questions]);
+
+  let current = 0;
+  let scores = { ry: 0, mom: 0 };
+  let selections = { ry: null, mom: null };
+
+  const correctSound = document.getElementById("correctSound");
+  const wrongSound = document.getElementById("wrongSound");
+
+  function loadQuestion() {
+    selections = { ry: null, mom: null };
+    document.getElementById("answerReveal").style.display = "none";
+    document.getElementById("next").style.display = "none";
+
+    ["ry", "mom"].forEach(p => {
+      document.getElementById(p + "Result").style.display = "none";
+      document.getElementById(p + "Result").className = "result";
+    });
+
+    const q = shuffledQuestions[current];
+    document.getElementById("category-label").textContent = q.category;
+    document.getElementById("question-counter").textContent = `Question ${current + 1} of ${shuffledQuestions.length}`;
+    document.getElementById("question").textContent = q.question;
+
+    ["ry", "mom"].forEach(player => {
+      const box = document.getElementById(player + "Answers");
+      box.innerHTML = "";
+
+      q.answers.forEach((ans, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = ans;
+        btn.onclick = () => selectAnswer(player, i, box);
+        box.appendChild(btn);
+      });
+    });
+
+    updateScoreboard();
+  }
+
+  function selectAnswer(player, index, container) {
+    selections[player] = index;
+
+    [...container.children].forEach((btn, i) => {
+      btn.classList.toggle("selected", i === index);
+      btn.disabled = true;
+    });
+
+    if (selections.ry !== null && selections.mom !== null) {
+      revealResults();
+    }
+  }
+
+  function revealResults() {
+    const correct = shuffledQuestions[current].correct;
+    const answerText = shuffledQuestions[current].answers[correct];
+
+    ["ry", "mom"].forEach(player => {
+      const resultEl = document.getElementById(player + "Result");
+
+      if (selections[player] === correct) {
+        scores[player]++;
+        resultEl.textContent = "CORRECT";
+        resultEl.classList.add("correct");
+        correctSound.cloneNode().play();
+      } else {
+        resultEl.textContent = "WRONG";
+        resultEl.classList.add("wrong");
+        wrongSound.cloneNode().play();
+      }
+
+      resultEl.style.display = "block";
+    });
+
+    document.getElementById("answerReveal").innerHTML =
+      `✅ Correct Answer: <strong>${answerText}</strong>`;
+    document.getElementById("answerReveal").style.display = "block";
+    document.getElementById("next").style.display = "inline-block";
+
+    updateScoreboard();
+  }
+
+  document.getElementById("next").onclick = () => {
+    current++;
+    current < shuffledQuestions.length ? loadQuestion() : endGame();
+  };
+
+  function updateScoreboard() {
+    document.getElementById("scoreboard").textContent =
+      `Ry: ${scores.ry} | Mom: ${scores.mom}`;
+  }
+
+  function endGame() {
+    document.getElementById("category-label").textContent = "";
+    document.getElementById("question-counter").textContent = "";
+    document.getElementById("question").textContent = "🏁 FINAL SCORES 🏁";
+    document.getElementById("ryAnswers").innerHTML = "";
+    document.getElementById("momAnswers").innerHTML = "";
+    document.getElementById("next").style.display = "none";
+    document.getElementById("answerReveal").innerHTML =
+      scores.ry > scores.mom ? "RY WINS 🎉" :
+      scores.mom > scores.ry ? "MOM WINS 👑" :
+      "IT'S A TIE 🤝";
+    document.getElementById("answerReveal").style.display = "block";
+  }
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
